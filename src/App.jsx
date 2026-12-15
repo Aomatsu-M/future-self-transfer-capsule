@@ -1,5 +1,519 @@
-import{useState}from'react';import{PackageOpen,LayoutDashboard,CalendarClock,Library,History,Settings,FilePenLine,ArrowRight,Clock3,CheckCircle2,Route,ShieldCheck}from'lucide-react';
-export default function App(){const[role,setRole]=useState('teacher'),[view,setView]=useState('dash'),[step,setStep]=useState(0),[toast,setToast]=useState('');const say=t=>{setToast(t);setTimeout(()=>setToast(''),2200)};const nav=role==='teacher'?[['dash','週次概要',LayoutDashboard],['today','一斉課題',CalendarClock],['bank','課題バンク',Library]]:[['capsule','カプセル登録',PackageOpen],['today','未来の課題',CalendarClock],['history','再提示履歴',History]];return <div className="app" style={{'--accent':'#c65f48','--accent2':'#39746c'}}><header className="topbar"><div className="brand"><div className="logo"><PackageOpen size={19}/></div><span>Future-Self Capsule</span></div><div className="top-actions"><div className="role"><button className={role==='teacher'?'active':''} onClick={()=>{setRole('teacher');setView('dash')}}>教員</button><button className={role==='student'?'active':''} onClick={()=>{setRole('student');setView('capsule')}}>生徒</button></div><button className="icon-btn"><Settings size={17}/></button></div></header><div className="shell"><aside><p className="nav-label">Transfer schedule</p><div className="nav">{nav.map(([id,l,I])=><button key={id} className={view===id?'active':''} onClick={()=>setView(id)}><I size={16}/>{l}</button>)}</div><div className="side-note"><strong>未来の自分へ、条件を残す。</strong><p>いつ・何を・どこまで使うかを短いカプセルにします。</p></div></aside><main>{role==='teacher'?<Teacher view={view} say={say}/>:<Student view={view} setView={setView} step={step} setStep={setStep} say={say}/>}</main>{toast&&<div className="toast">{toast}</div>}</div></div>}
-function Teacher({view,say}){if(view==='today')return <><Head e="TODAY · 5–7 MIN" t="授業冒頭へ、未来の課題を配る。" p="元メモ・正解・検索を見せず、紙で支援なし回答を行います。"/><div className="grid"><div className="card span8"><div className="card-head"><h2>本日の割当</h2><span className="status ok">7分以内</span></div><table className="table"><thead><tr><th>水準</th><th>対象</th><th>課題数</th><th>時間</th><th>状態</th></tr></thead><tbody><tr><td>near</td><td>18名</td><td>3</td><td>3分</td><td><span className="status ok">準備済</span></td></tr><tr><td>far</td><td>12名</td><td>2</td><td>4分</td><td><span className="status ok">準備済</span></td></tr><tr><td>boundary</td><td>6名</td><td>1</td><td>5分</td><td><span className="pill">個別</span></td></tr></tbody></table></div><div className="card span4"><div className="paper-box"><Clock3/><h2>36名 · 6課題</h2><p className="muted">欠席 4名は失敗にせず<br/>次の授業日へ繰越</p></div><button className="primary" style={{width:'100%',marginTop:14}} onClick={()=>say('当日課題を開始しました')}>一斉に開始</button></div></div></>;if(view==='bank')return <><Head e="APPROVED TASK BANK" t="近い・遠い・境界を、先に用意。" p="元問題と完全一致するfar課題や未承認課題は公開できません。"/><div className="card"><table className="table"><thead><tr><th>課題</th><th>水準</th><th>文脈差</th><th>重複度</th><th>状態</th></tr></thead><tbody><tr><td>FSC-N-14</td><td>near</td><td>話題</td><td>0.42</td><td><span className="status ok">承認済</span></td></tr><tr><td>FSC-F-08</td><td>far</td><td>技能＋媒体</td><td>0.18</td><td><span className="status ok">承認済</span></td></tr><tr><td>FSC-B-03</td><td>boundary</td><td>適用外条件</td><td>0.11</td><td><span className="status">要確認</span></td></tr></tbody></table></div></>;return <><Head e="WEEKLY · 2年E組" t="復習日を、手計算しない。" p="期限到来・再発・支援依存・課題不足だけを週10分以内で確認します。"/><div className="grid"><Metric n="36" l="今日の課題" d="処理見込み 7分"/><Metric n="12" l="再発" d="同カテゴリ2回+"/><Metric n="7" l="支援依存" d="3日後へ調整"/><Metric n="3" l="課題不足" d="boundary中心"/><div className="card span8"><div className="card-head"><h2>今週の提示量</h2><span className="pill">授業内へ平準化</span></div><div className="bar-chart">{[52,76,43,68,34].map((h,i)=><div className="bar-wrap" key={i}><div className={'bar '+(i===1?'alt':'')} style={{height:`${h}%`}}/><span className="bar-label">{['月','火','水','木','金'][i]}</span></div>)}</div></div><div className="card span4"><div className="card-head"><h2>次回水準</h2><span className="status ok">決定論的</span></div><div className="donut"></div><p className="muted" style={{textAlign:'center'}}>near 48% · far 34% · boundary 18%</p></div></div></>}
-function Student({view,setView,step,setStep,say}){if(view==='history')return <><Head e="MY RETURN PATH" t="失敗は、次の時期を変えるだけ。" p="内容の優劣や連続日数ではなく、再提示の履歴だけを表示します。"/><div className="card"><table className="table"><thead><tr><th>日付</th><th>水準</th><th>結果</th><th>支援</th><th>次回</th></tr></thead><tbody><tr><td>8/03</td><td>登録</td><td>—</td><td>—</td><td>3日後 near</td></tr><tr><td>8/06</td><td>near</td><td>成功</td><td>なし</td><td>14日後 far</td></tr><tr><td>8/20</td><td>far</td><td>部分成功</td><td>なし</td><td>7日後 far</td></tr><tr><td>8/27</td><td>far</td><td>成功</td><td>なし</td><td>30日後 boundary</td></tr></tbody></table></div></>;if(view==='today')return <><Head e="FUTURE TASK · FAR" t="過去のメモなしで、紙に解く。" p="Cue・Action・Boundary、正解、AI、検索リンクは提出まで表示しません。"/><div className="grid"><div className="card span8"><span className="pill">TASK FSC-F-08 · 04:00</span><h2 style={{fontSize:25,margin:'20px 0'}}>初対面の留学生に、学校の規則を一つ説明してください。</h2><div className="notice"><ShieldCheck size={15}/> 話題・相手・技能が前回と異なる支援なし課題です。</div></div><div className="card span4"><div className="paper-box"><FilePenLine/><h2>紙で回答</h2><p className="muted">元メモ・辞書なし<br/>終わったら結果だけ入力</p></div><button className="primary" style={{width:'100%',marginTop:14}} onClick={()=>say('紙回答の完了を記録しました')}>紙で回答できた</button></div></div></>;if(step===0)return <><Head e="END OF LESSON · 06:00" t="今日の学びを、まず紙に書く。" p="分かったこと・自分の例・通用しない条件を自由に残します。"/><div className="card"><div className="paper-box" style={{padding:42}}><div className="paper-icon"><FilePenLine/></div><h2>端末にはまだ入力しません</h2><p className="muted">紙の文章をそのまま写す必要はありません。</p><button className="primary" onClick={()=>setStep(1)}>紙の内省ができた</button></div></div></>;if(step===1)return <><Head e="CUE · ACTION · BOUNDARY" t="未来に使える、3つの要素へ。" p="過去の文章ではなく、いつ・何を・どこまで使うかを定義します。"/><div className="card"><div className="field"><label>Cue · どんな場面で思い出す？</label><input placeholder="人に学校の規則を説明するとき"/></div><div className="field"><label>Action · 何をする？</label><input placeholder="must / have to を使い分けて必要性を伝える"/></div><div className="field"><label>Boundary · どこでは注意？</label><input placeholder="個人的な助言には must が強すぎる場合がある"/></div><div className="field"><label>確信度 3 / 4</label><input type="range" min="1" max="4" defaultValue="3"/></div><button className="primary" onClick={()=>setStep(2)}>カプセルを確認</button></div></>;return <><Head e="CAPSULE READY" t="3日後の自分へ、保存する。" p="教師承認済みのnear課題が、規則版に沿って自動で割り当てられます。"/><div className="grid"><div className="card span8"><div className="list"><div className="row"><b>Cue</b><span>学校の規則を説明するとき</span></div><div className="row"><b>Action</b><span>must / have to の使い分け</span></div><div className="row"><b>Boundary</b><span>個人的助言では強すぎる場合</span></div></div></div><div className="card span4"><span className="pill">NEXT · NEAR</span><div className="big-number" style={{fontSize:38,marginTop:18}}>3日後</div><p className="muted">9月1日の授業冒頭</p><button className="primary" onClick={()=>{setView('history');say('カプセルをロック保存しました')}}><CheckCircle2 size={16}/>保存する</button></div></div></>}
-function Metric({n,l,d}){return <div className="card span3 metric"><div className="label">{l}</div><div className="value">{n}</div><div className="delta">{d}</div></div>}function Head({e,t,p}){return <div className="hero"><div><div className="eyebrow">{e}</div><h1>{t}</h1><p>{p}</p></div></div>}
+import { useCallback, useEffect, useMemo, useState } from 'react'
+import {
+  CalendarClock,
+  ClipboardList,
+  LayoutDashboard,
+  Lock,
+  NotebookPen,
+  Package,
+  PackageOpen,
+  Settings,
+  Sparkles,
+  TrendingUp,
+} from 'lucide-react'
+
+import sessionsData from '@data/class_sessions.json'
+import targetsData from '@data/learning_targets.json'
+import studentsData from '@data/students.mock.json'
+
+import {
+  EVENT,
+  PHASES,
+  SELF_ID,
+  project,
+  simulatedToday,
+  viewGate,
+} from './lib/session.js'
+import {
+  appendEvent,
+  loadDayOffset,
+  loadEvents,
+  resetEvents,
+  saveDayOffset,
+} from './lib/store.js'
+import {
+  RULES_VERSION,
+  TEMPLATE_BY_ID,
+  computeNext,
+  formatJa,
+  toDateOnly,
+} from './lib/schedule.js'
+import { buildDataset, dueQueue, selfHistory } from './lib/aggregate.js'
+
+import StudentCapsule from './components/StudentCapsule.jsx'
+import StudentTask from './components/StudentTask.jsx'
+import { ReflectView, ReviewView, HistoryView } from './components/StudentViews.jsx'
+import { TeacherToday, TeacherRoster, TeacherProgress, TeacherBank } from './components/TeacherViews.jsx'
+
+const SESSION = sessionsData[0]
+const TARGET_BY_ID = Object.fromEntries(targetsData.map((t) => [t.id, t]))
+const STUDENT_BY_ID = Object.fromEntries(studentsData.map((s) => [s.id, s]))
+const SELF = STUDENT_BY_ID[SELF_ID] || studentsData[0]
+
+const CapsuleIcon = PackageOpen
+
+export default function App() {
+  const [role, setRole] = useState('student')
+  const [view, setView] = useState('reflect')
+  const [events, setEvents] = useState(() => loadEvents())
+  const [dayOffset, setDayOffsetState] = useState(() => loadDayOffset())
+  const [toast, setToast] = useState('')
+
+  const state = useMemo(() => project(events, SESSION), [events])
+  const today = useMemo(() => simulatedToday(SESSION, dayOffset), [dayOffset])
+
+  const push = useCallback((type, payload) => {
+    setEvents(appendEvent(type, payload))
+  }, [])
+
+  const say = useCallback((t) => {
+    setToast(t)
+    window.setTimeout(() => setToast(''), 2600)
+  }, [])
+
+  const setDayOffset = useCallback((n) => {
+    saveDayOffset(n)
+    setDayOffsetState(n)
+  }, [])
+
+  /* ------------------- C7: モック40人＋本人の当日イベント ------------------- */
+  const dataset = useMemo(() => buildDataset(state), [state])
+  const { assignments, attempts, attemptByAssignment } = dataset
+
+  const dueToday = useMemo(
+    () =>
+      dueQueue(assignments, today).sort(
+        (a, b) =>
+          b.priority - a.priority ||
+          toDateOnly(a.due_at).localeCompare(toDateOnly(b.due_at)) ||
+          a.id.localeCompare(b.id),
+      ),
+    [assignments, today],
+  )
+
+  const myDue = useMemo(() => dueToday.filter((a) => a.student_id === SELF_ID), [dueToday])
+  const todaysAssignment = myDue[0] || null
+  const todaysTemplate = todaysAssignment ? TEMPLATE_BY_ID[todaysAssignment.task_template_id] : null
+
+  /** 今日あたらしく登録する学習目標＝本人がまだカプセルを持っていないもの */
+  const todaysTarget = useMemo(() => {
+    const owned = new Set(dataset.capsules.filter((c) => c.student_id === SELF_ID).map((c) => c.target_id))
+    return SESSION.target_ids.map((id) => TARGET_BY_ID[id]).find((t) => t && !owned.has(t.id)) || null
+  }, [dataset.capsules])
+
+  const newCapsuleId = todaysTarget ? `CAP-${todaysTarget.id}-${SELF_ID}` : ''
+  const hasCapsuleToday = Boolean(todaysTarget)
+
+  const myAttempt = todaysAssignment ? attemptByAssignment[todaysAssignment.id] || null : null
+  const myCapsuleForTask = todaysAssignment
+    ? dataset.capsules.find((c) => c.id === todaysAssignment.capsule_id) || null
+    : null
+
+  /** 記録の結果として作られた次回の割当（受入基準10 の確認に使う） */
+  const createdNext = useMemo(
+    () => state.assignments.find((a) => a.source_assignment_id === (todaysAssignment && todaysAssignment.id)) || null,
+    [state.assignments, todaysAssignment],
+  )
+
+  const myHistory = useMemo(() => selfHistory(dataset, SELF_ID), [dataset])
+  const myCapsules = useMemo(
+    () =>
+      dataset.capsules
+        .filter((c) => c.student_id === SELF_ID)
+        .map((c) => ({ ...c, target_title: TARGET_BY_ID[c.target_id]?.title })),
+    [dataset.capsules],
+  )
+
+  const totalSeconds = state.extendedTime
+    ? SESSION.extended_task_window_seconds
+    : SESSION.task_window_seconds
+
+  /* --------------------------- C3 / FR-15-031 ゲート --------------------------- */
+  const gateCtx = { role, state, todaysAssignment, hasCapsuleToday }
+
+  const studentNav = [
+    { id: 'reflect', label: '紙の内省', Icon: NotebookPen },
+    { id: 'capsule', label: 'カプセル登録', Icon: CapsuleIcon },
+    { id: 'today', label: '今日の課題', Icon: ClipboardList },
+    { id: 'review', label: '自己確認', Icon: Sparkles },
+    { id: 'history', label: '履歴', Icon: CalendarClock },
+  ].map((n) => {
+    const g = viewGate(n.id, gateCtx)
+    return { ...n, disabled: !g.allowed, reason: g.reason }
+  })
+
+  const teacherNav = [
+    { id: 'dash', label: '当日の実施', Icon: LayoutDashboard, disabled: false },
+    { id: 'roster', label: '結果記録', Icon: ClipboardList, disabled: false },
+    { id: 'progress', label: '定着と誤り', Icon: TrendingUp, disabled: false },
+    { id: 'bank', label: '課題バンクと規則表', Icon: Package, disabled: false },
+  ]
+
+  const nav = role === 'teacher' ? teacherNav : studentNav
+
+  /** いま開ける画面のうち、授業の進行にいちばん近いもの（履歴は最後の受け皿） */
+  const landingView = () => {
+    const open = studentNav.filter((n) => !n.disabled)
+    const inFlow = open.filter((n) => n.id !== 'history')
+    return (inFlow.length ? inFlow[inFlow.length - 1] : open[open.length - 1] || studentNav[0]).id
+  }
+
+  // ロックされている画面へナビから飛び越えられないようにする。
+  // 「カプセル登録」は保存後にロックされるので、ここで必ず追い出される（受入基準7）。
+  useEffect(() => {
+    const current = nav.find((n) => n.id === view)
+    if (!current) {
+      setView(role === 'teacher' ? 'dash' : 'reflect')
+    } else if (current.disabled) {
+      setView(role === 'teacher' ? 'dash' : landingView())
+    }
+  }, [view, role, state.phase, state.capsules.length, myAttempt, todaysAssignment]) // eslint-disable-line react-hooks/exhaustive-deps
+
+  /* ------------------------------ 書き込み操作 ------------------------------ */
+
+  const recordAttempt = useCallback(
+    ({ assignment, outcome, support_used, error_category, confidence, recorder }) => {
+      const capsuleId = assignment.capsule_id
+      const usedTemplateIds = assignments
+        .filter((a) => a.capsule_id === capsuleId)
+        .map((a) => a.task_template_id)
+      const failCount = attempts.filter(
+        (a) => a.capsule_id === capsuleId && a.outcome === 'fail',
+      ).length
+      const sequence = (assignment.sequence || 1) + 1
+
+      const next = computeNext({
+        stage: assignment.transfer_level,
+        outcome,
+        supportUsed: support_used,
+        baseDate: today,
+        targetId: assignment.target_id,
+        usedTemplateIds,
+        currentTemplateId: assignment.task_template_id,
+        failCount,
+        capsuleId,
+        sequence,
+      })
+
+      push(EVENT.ATTEMPT_RECORDED, {
+        id: `ATT-LOCAL-${assignment.id}`,
+        assignment_id: assignment.id,
+        capsule_id: capsuleId,
+        student_id: assignment.student_id,
+        completed_at: `${today}T00:00:00+09:00`,
+        recorded_at: new Date().toISOString(),
+        outcome,
+        error_category: error_category || null,
+        confidence: typeof confidence === 'number' ? confidence : null,
+        support_used: Boolean(support_used),
+        recorder_role: recorder,
+        teacher_confirmed: recorder === 'teacher',
+        applied_rule: next.rule_id,
+        transfer_level: assignment.transfer_level,
+      })
+
+      push(EVENT.ASSIGNMENT_CREATED, {
+        id: `ASG-LOCAL-${assignment.id}`,
+        source_assignment_id: assignment.id,
+        capsule_id: capsuleId,
+        student_id: assignment.student_id,
+        target_id: assignment.target_id,
+        task_template_id: next.task_template_id,
+        transfer_level: next.transfer_level,
+        due_at: `${next.due_at}T08:40:00+09:00`,
+        status: 'scheduled',
+        priority: next.priority,
+        paper_required: true,
+        sequence,
+        created_by_rule: next.rule_id,
+        rule_label: next.rule_label,
+        rules_version: next.rules_version,
+        requires_teacher_review: next.requires_teacher_review,
+        created_at: new Date().toISOString(),
+        template_shortage: next.template_shortage,
+      })
+
+      return next
+    },
+    [assignments, attempts, today, push],
+  )
+
+  return (
+    <div className="app" style={{ '--accent': '#4f7ea8', '--accent2': '#b06a3c' }}>
+      <a className="skip-link" href="#main">
+        本文へ移動
+      </a>
+      <header className="topbar">
+        <div className="brand">
+          <div className="logo" aria-hidden="true">
+            <CapsuleIcon size={19} />
+          </div>
+          <span>Future-Self Transfer Capsule</span>
+        </div>
+        <div className="top-actions">
+          <span className="pill">
+            規則版 {RULES_VERSION} ／ {formatJa(today)}
+          </span>
+          <div className="role" role="group" aria-label="役割の切り替え">
+            <button
+              type="button"
+              className={role === 'teacher' ? 'active' : ''}
+              aria-pressed={role === 'teacher'}
+              onClick={() => {
+                setRole('teacher')
+                setView('dash')
+              }}
+            >
+              教員
+            </button>
+            <button
+              type="button"
+              className={role === 'student' ? 'active' : ''}
+              aria-pressed={role === 'student'}
+              onClick={() => {
+                setRole('student')
+                setView(landingView())
+              }}
+            >
+              生徒
+            </button>
+          </div>
+          <button
+            type="button"
+            className="icon-btn"
+            aria-label="この端末の記録を消す（デモ用）"
+            title="この端末の記録を消す（デモ用）"
+            onClick={() => {
+              setEvents(resetEvents())
+              setView(role === 'teacher' ? 'dash' : 'reflect')
+              say('この端末の記録を消しました')
+            }}
+          >
+            <Settings size={17} aria-hidden="true" />
+          </button>
+        </div>
+      </header>
+
+      <div className="shell">
+        <aside>
+          <p className="nav-label">Transfer capsule</p>
+          <nav className="nav" aria-label="画面切り替え">
+            {nav.map(({ id, label, Icon, disabled }) => (
+              <button
+                key={id}
+                type="button"
+                className={view === id ? 'active' : ''}
+                aria-current={view === id ? 'page' : undefined}
+                disabled={disabled}
+                aria-describedby={disabled ? `why-${id}` : undefined}
+                onClick={() => setView(id)}
+              >
+                <Icon size={16} aria-hidden="true" />
+                {label}
+                {disabled && <Lock size={13} aria-hidden="true" className="nav-lock" />}
+              </button>
+            ))}
+          </nav>
+          <ul className="gate-notes">
+            {nav
+              .filter((n) => n.disabled && n.reason)
+              .map((n) => (
+                <li id={`why-${n.id}`} key={n.id}>
+                  <b>{n.label}</b>
+                  {n.reason}
+                </li>
+              ))}
+          </ul>
+          <div className="side-note">
+            <strong>成績ではなく、次にいつ出すか。</strong>
+            <p>
+              結果は日程を決めるためだけに使います。順位も連続日数も出しません。
+              {role === 'student' && ` あなたの仮名は ${SELF.pseudonym_id} です。`}
+            </p>
+          </div>
+        </aside>
+
+        <main id="main">
+          {role === 'teacher' ? (
+            <>
+              {view === 'dash' && (
+                <TeacherToday
+                  session={SESSION}
+                  state={state}
+                  today={today}
+                  dueToday={dueToday}
+                  assignments={assignments}
+                  attemptByAssignment={attemptByAssignment}
+                  onPhase={(phase) => {
+                    push(EVENT.PHASE_SET, { phase })
+                    say(`進行を「${PHASES.find((p) => p.id === phase)?.label}」にしました`)
+                  }}
+                  onStart={() => {
+                    push(EVENT.TASK_STARTED, { session_id: SESSION.id })
+                    push(EVENT.PHASE_SET, { phase: 'task' })
+                    say('課題を一斉開始しました。タイマーは開始時刻からの実経過で動きます')
+                  }}
+                  onAccommodation={(extended) => {
+                    push(EVENT.ACCOMMODATION_SET, { extended })
+                    say(extended ? '時間延長を有効にしました' : '時間延長を解除しました')
+                  }}
+                />
+              )}
+              {view === 'roster' && (
+                <TeacherRoster
+                  dueToday={dueToday}
+                  attemptByAssignment={attemptByAssignment}
+                  studentById={STUDENT_BY_ID}
+                  today={today}
+                  onRecord={(assignment, outcome, support) => {
+                    const next = recordAttempt({
+                      assignment,
+                      outcome,
+                      support_used: support,
+                      error_category: null,
+                      confidence: null,
+                      recorder: 'teacher',
+                    })
+                    say(
+                      `${next.rule_id}：${next.rule_label} → ${formatJa(next.due_at)}（${next.transfer_level}）`,
+                    )
+                  }}
+                  onOverride={(assignment, newDue, reason) => {
+                    push(EVENT.OVERRIDE_CREATED, {
+                      id: `OVR-LOCAL-${assignment.id}`,
+                      assignment_id: assignment.id,
+                      old_due_at: assignment.due_at,
+                      new_due_at: `${newDue}T08:40:00+09:00`,
+                      reason,
+                      teacher_id: SESSION.teacher_id,
+                      created_at: new Date().toISOString(),
+                    })
+                    say(`期限を ${formatJa(newDue)} に変更しました（理由も記録されます）`)
+                  }}
+                />
+              )}
+              {view === 'progress' && (
+                <TeacherProgress attempts={attempts} studentById={STUDENT_BY_ID} />
+              )}
+              {view === 'bank' && <TeacherBank assignments={assignments} />}
+            </>
+          ) : (
+            <>
+              {view === 'reflect' && (
+                <ReflectView
+                  target={todaysTarget}
+                  session={SESSION}
+                  phaseLabel={PHASES.find((p) => p.id === state.phase)?.label || state.phase}
+                />
+              )}
+              {view === 'capsule' && todaysTarget && (
+                <StudentCapsule
+                  target={todaysTarget}
+                  capsuleId={newCapsuleId}
+                  today={today}
+                  say={say}
+                  onLock={({ next, ...capsule }) => {
+                    push(EVENT.CAPSULE_LOCKED, { ...capsule, student_id: SELF_ID, revision_of: null })
+                    push(EVENT.ASSIGNMENT_CREATED, {
+                      id: `ASG-LOCAL-${capsule.id}`,
+                      source_assignment_id: null,
+                      capsule_id: capsule.id,
+                      student_id: SELF_ID,
+                      target_id: capsule.target_id,
+                      task_template_id: next.task_template_id,
+                      transfer_level: next.transfer_level,
+                      due_at: `${next.due_at}T08:40:00+09:00`,
+                      status: 'scheduled',
+                      priority: next.priority,
+                      paper_required: true,
+                      sequence: 1,
+                      created_by_rule: next.rule_id,
+                      rule_label: next.rule_label,
+                      rules_version: next.rules_version,
+                      requires_teacher_review: next.requires_teacher_review,
+                      created_at: new Date().toISOString(),
+                      template_shortage: next.template_shortage,
+                    })
+                  }}
+                />
+              )}
+              {view === 'today' && (
+                <StudentTask
+                  assignment={todaysAssignment}
+                  template={todaysTemplate}
+                  startedAt={state.taskStartedAt}
+                  totalSeconds={totalSeconds}
+                  extendedTime={state.extendedTime}
+                  paperDoneAt={todaysAssignment ? state.papersDone[todaysAssignment.id] : null}
+                  attempt={myAttempt}
+                  today={today}
+                  nextPreview={
+                    createdNext
+                      ? {
+                          rules_version: createdNext.rules_version,
+                          rule_id: createdNext.created_by_rule,
+                          rule_label: createdNext.rule_label,
+                          due_at: createdNext.due_at,
+                          transfer_level: createdNext.transfer_level,
+                        }
+                      : null
+                  }
+                  say={say}
+                  onPaperDone={(assignment) =>
+                    push(EVENT.PAPER_DONE, { assignment_id: assignment.id })
+                  }
+                  onSelfRecord={(payload) =>
+                    recordAttempt({ ...payload, recorder: 'student' })
+                  }
+                />
+              )}
+              {view === 'review' && (
+                <ReviewView
+                  assignment={todaysAssignment}
+                  template={todaysTemplate}
+                  capsule={myCapsuleForTask}
+                  attempt={myAttempt}
+                  say={say}
+                  onRevise={(capsule) =>
+                    push(EVENT.CAPSULE_REVISED, { ...capsule, student_id: SELF_ID })
+                  }
+                />
+              )}
+              {view === 'history' && (
+                <HistoryView
+                  rows={myHistory}
+                  capsules={myCapsules}
+                  today={today}
+                  dayOffset={dayOffset}
+                  setDayOffset={setDayOffset}
+                />
+              )}
+            </>
+          )}
+        </main>
+
+        {toast && (
+          <div className="toast" role="status">
+            {toast}
+          </div>
+        )}
+      </div>
+
+      <nav className="bottom-tabs" aria-label="画面切り替え（下部）">
+        {nav.map(({ id, label, Icon, disabled }) => (
+          <button
+            key={id}
+            type="button"
+            className={view === id ? 'active' : ''}
+            aria-current={view === id ? 'page' : undefined}
+            disabled={disabled}
+            onClick={() => setView(id)}
+          >
+            <Icon size={17} aria-hidden="true" />
+            <span>{label}</span>
+          </button>
+        ))}
+      </nav>
+    </div>
+  )
+}
